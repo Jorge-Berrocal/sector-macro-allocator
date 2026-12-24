@@ -153,6 +153,8 @@ def apply_rebalance_band(
 
 
 def run_model() -> None:
+    EVAL_START_DATE = "2026-10-01"
+    
     returns = pd.read_csv(DATA_DIR / "etf_returns.csv", index_col=0, parse_dates=True)
     signals = pd.read_csv(DATA_DIR / "leading_signals.csv", index_col=0, parse_dates=True)
     bench_series = pd.read_csv(DATA_DIR / "benchmark_returns.csv", index_col=0, parse_dates=True)["IWV"]
@@ -248,6 +250,7 @@ def run_model() -> None:
         prev_weights = full_w
 
     weights_df = pd.DataFrame(weights_records, index=dates_records, columns=assets)
+    weights_df = weights_df.loc[EVAL_START_DATE:]
     weights_df.to_csv(DATA_DIR / "weekly_weights.csv")
 
     bt_df = pd.DataFrame({
@@ -256,11 +259,13 @@ def run_model() -> None:
         "turnover": turnovers,
         "stress_z": stress_scores,
     }, index=dates_records)
+    bt_df = bt_df.loc[EVAL_START_DATE:]
     bt_df["strategy_cum"] = (1.0 + bt_df["strategy_ret"]).cumprod()
     bt_df["benchmark_cum"] = (1.0 + bt_df["benchmark_ret"]).cumprod()
     bt_df["strategy_dd"] = bt_df["strategy_cum"] / bt_df["strategy_cum"].cummax() - 1.0
     bt_df["benchmark_dd"] = bt_df["benchmark_cum"] / bt_df["benchmark_cum"].cummax() - 1.0
     bt_df.to_csv(DATA_DIR / "backtest_results.csv")
+
 
     curr_w = weights_df.iloc[-1]
     prev_w = weights_df.iloc[-2]
