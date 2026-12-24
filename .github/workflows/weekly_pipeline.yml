@@ -1,0 +1,38 @@
+name: Actualizacion Semanal Portafolio Macro
+
+on:
+  schedule:
+    - cron: "30 22 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar ETL y Modelo Cuantitativo
+        run: |
+          python src/etl.py
+          python src/model.py
+
+      - name: Guardar resultados actualizados en data/
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/*.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizacion semanal automatica" && git push)
