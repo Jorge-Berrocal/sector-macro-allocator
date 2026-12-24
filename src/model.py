@@ -155,6 +155,8 @@ def apply_rebalance_band(
 def run_model() -> None:
     returns = pd.read_csv(DATA_DIR / "etf_returns.csv", index_col=0, parse_dates=True)
     signals = pd.read_csv(DATA_DIR / "leading_signals.csv", index_col=0, parse_dates=True)
+    bench_series = pd.read_csv(DATA_DIR / "benchmark_returns.csv", index_col=0, parse_dates=True)["IWV"]
+
 
     common_idx = returns.index.intersection(signals.index)
     returns = returns.loc[common_idx]
@@ -227,7 +229,8 @@ def run_model() -> None:
         turnover = float(np.abs(full_w - prev_weights).sum())
         gross_ret = float(w_final @ next_ret.values)
         net_ret = gross_ret - turnover * TC_BPS
-        bench_ret = float(next_ret.mean())
+        next_date = returns.index[t + 1]
+        bench_ret = float(bench_series.get(next_date, 0.0))
 
         dates_records.append(date_t)
         weights_records.append(full_w.values)
@@ -287,7 +290,7 @@ def run_model() -> None:
 
     print("\n--- RESULTADOS BACKTEST CON BANDA DE REBALANCEO (1.5%) ---")
     print(f"Estrategia Dinámica -> Retorno Anual: {ann_ret:.2%} | Vol: {ann_vol:.2%} | Sharpe: {sharpe:.2f} | Max DD: {max_dd:.2%}")
-    print(f"Benchmark (1/N)     -> Retorno Anual: {b_ret:.2%} | Vol: {b_vol:.2%} | Sharpe: {b_sharpe:.2f} | Max DD: {b_dd:.2%}")
+    print(f"Benchmark (Russell 3000)     -> Retorno Anual: {b_ret:.2%} | Vol: {b_vol:.2%} | Sharpe: {b_sharpe:.2f} | Max DD: {b_dd:.2%}")
     print(f"Rotación semanal promedio: {bt_df['turnover'].mean():.2%} | Semanas con operación: {rebal_weeks:.1%}")
 
 

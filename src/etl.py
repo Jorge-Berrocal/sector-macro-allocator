@@ -94,6 +94,15 @@ def run_etl() -> None:
     signals = signals.loc[valid_idx]
 
     weekly_returns.to_csv(DATA_DIR / "etf_returns.csv")
+    
+        # Descargar Benchmark: Russell 3000 (IWV - Total Return)
+    iwv_raw = yf.download("IWV", start=START_DATE, auto_adjust=True, progress=False)["Close"]
+    if isinstance(iwv_raw, pd.DataFrame):
+        iwv_raw = iwv_raw.squeeze()
+    iwv_weekly = iwv_raw.resample("W-FRI").last().pct_change().dropna()
+    iwv_weekly.name = "IWV"
+    iwv_weekly.to_csv(DATA_DIR / "benchmark_returns.csv")
+
     signals.to_csv(DATA_DIR / "leading_signals.csv")
     print(f"ETL completado: {len(signals)} semanas guardadas en /data.")
 

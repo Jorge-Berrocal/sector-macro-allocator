@@ -188,7 +188,7 @@ with tab3:
     ))
     fig_cum.add_trace(go.Scatter(
         x=bt_df.index, y=bt_df["benchmark_cum"],
-        name="Benchmark Equiponderado (1/N)", line=dict(color="gray", width=1.8, dash="dot"),
+        name="Benchmark (Russell 3000)", line=dict(color="gray", width=1.8, dash="dot"),
     ))
     fig_cum.update_layout(yaxis_title="Valor del Portafolio", margin=dict(t=20, b=20))
     st.plotly_chart(fig_cum, use_container_width=True)
